@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rack Repair Survey</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#020617" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="appRoot">
+    <!-- Auth Layer -->
+    <div id="authScreen" class="auth-screen">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1>Rack Repair Survey</h1>
+          <p class="muted">Field-ready surveys for pallet rack repair.</p>
+        </div>
+        <div class="auth-toggle">
+          <button id="showSignIn" class="auth-tab active">Sign in</button>
+          <button id="showSignUp" class="auth-tab">Create account</button>
+        </div>
+
+        <form id="signInForm" class="auth-form">
+          <label>
+            Email
+            <input id="si_email" type="email" autocomplete="email" required />
+          </label>
+          <label>
+            Password
+            <input id="si_password" type="password" autocomplete="current-password" required />
+          </label>
+          <label class="checkbox-row">
+            <input id="rememberMe" type="checkbox" />
+            <span>Keep me signed in on this device</span>
+          </label>
+          <button type="submit" class="btn primary full">Sign in</button>
+        </form>
+
+        <form id="signUpForm" class="auth-form hidden">
+          <div class="grid-2">
+            <label>
+              First name
+              <input id="su_first" type="text" required />
+            </label>
+            <label>
+              Last name
+              <input id="su_last" type="text" required />
+            </label>
+          </div>
+          <label>
+            Company
+            <input id="su_company" type="text" />
+          </label>
+          <label>
+            Phone
+            <input id="su_phone" type="tel" />
+          </label>
+          <label>
+            Email
+            <input id="su_email" type="email" autocomplete="email" required />
+          </label>
+          <label>
+            Password
+            <input id="su_password" type="password" autocomplete="new-password" required />
+          </label>
+          <button type="submit" class="btn primary full">Create account</button>
+        </form>
+        <p class="auth-footer muted small">&copy; <span id="year"></span> Rack Repair Survey</p>
+      </div>
+    </div>
+
+    <!-- App Layer -->
+    <div id="appScreen" class="app-screen hidden">
+      <header class="app-header">
+        <div class="app-header-left">
+          <div class="app-logo-mark"></div>
+          <div>
+            <h1>Rack Repair Survey</h1>
+            <p class="muted small">Survey, capture, and export rack damage in minutes.</p>
+          </div>
+        </div>
+        <div class="app-header-right">
+          <div class="user-pill">
+            <span id="currentUser"></span>
+          </div>
+          <label class="mode-toggle">
+            <input type="checkbox" id="modeToggle" />
+            <span class="slider"></span>
+          </label>
+          <button id="signOutBtn" class="btn ghost small">Sign out</button>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <!-- Left: Surveys / Jobs -->
+        <section class="side-panel">
+          <div class="card survey-card-shell">
+            <div class="survey-header-row">
+              <div>
+                <h2>Surveys</h2>
+                <p class="muted small">Each survey is a different facility visit or job.</p>
+              </div>
+              <button id="newSurveyBtn" class="btn primary small">New survey</button>
+            </div>
+            <div id="surveyList" class="survey-list"></div>
+          </div>
+        </section>
+
+        <!-- Right: Detail tabs -->
+        <section class="main-panel">
+          <div class="tabs-header">
+            <button class="tab-btn active" data-tab="tabStart">Start</button>
+            <button class="tab-btn" data-tab="tabFrames">Frames</button>
+            <button class="tab-btn" data-tab="tabLocations">Locations</button>
+            <button class="tab-btn" data-tab="tabExport">Export</button>
+          </div>
+
+          <!-- Start tab -->
+          <div id="tabStart" class="tab active">
+            <div class="card">
+              <h2>Survey details</h2>
+              <p class="muted small">Basic facility and survey information.</p>
+              <div class="grid-2">
+                <label>
+                  Facility name
+                  <input id="facility_name" type="text" placeholder="McLane Chicago DC" />
+                </label>
+                <label>
+                  Surveyor name
+                  <input id="surveyor_name" type="text" placeholder="Jacob Alvarez" />
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>
+                  Facility address
+                  <input id="facility_address" type="text" placeholder="123 Example Rd, Chicago, IL" />
+                </label>
+                <label>
+                  Survey date
+                  <input id="survey_date" type="date" />
+                </label>
+              </div>
+              <label>
+                Notes
+                <textarea id="survey_notes" rows="3" placeholder="Shift restrictions, escorts, PPE, etc."></textarea>
+              </label>
+            </div>
+
+            <div class="card">
+              <h3>Beam references (Q–T)</h3>
+              <p class="muted small">Optional beam sizes to pre-fill on every damage line.</p>
+              <div class="grid-4">
+                <label>
+                  Beam Q
+                  <input id="beam_Q" type="text" placeholder="96 × 4.5" />
+                </label>
+                <label>
+                  Beam R
+                  <input id="beam_R" type="text" placeholder="108 × 4.5" />
+                </label>
+                <label>
+                  Beam S
+                  <input id="beam_S" type="text" placeholder="120 × 5" />
+                </label>
+                <label>
+                  Beam T
+                  <input id="beam_T" type="text" placeholder="144 × 5" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frames tab -->
+          <div id="tabFrames" class="tab">
+            <div class="card">
+              <h2>Frame types</h2>
+              <p class="muted small">Capture styles, dimensions, and photos for each frame type.</p>
+
+              <form id="frameForm" class="stack gap-md" onsubmit="return false;">
+                <div class="grid-3">
+                  <label>
+                    Frame #
+                    <select id="f_number"></select>
+                  </label>
+                  <label>
+                    Variant suffix
+                    <select id="f_suffix"></select>
+                  </label>
+                  <label>
+                    Depth (in)
+                    <input id="f_depth" type="number" min="12" step="1" placeholder="42" />
+                  </label>
+                </div>
+
+                <div class="grid-3">
+                  <label>
+                    Front post width
+                    <input id="f_post_width" type="text" placeholder="3""/>
+                  </label>
+                  <label>
+                    Front post depth
+                    <input id="f_post_depth" type="text" placeholder="3""/>
+                  </label>
+                  <label>
+                    Backer P1
+                    <input id="f_backer_p1" type="text" placeholder="3 × 3" />
+                  </label>
+                </div>
+
+                <div class="grid-3">
+                  <label>
+                    Backer P2
+                    <input id="f_backer_p2" type="text" placeholder="3 × 3" />
+                  </label>
+                  <label>
+                    Frame style / brand
+                    <input id="f_style_brand" type="text" placeholder="Teardrop – Ridg-U-Rak" />
+                  </label>
+                  <label>
+                    Color
+                    <input id="f_color" type="text" placeholder="RAL 6005 green" />
+                  </label>
+                </div>
+
+                <div class="grid-2">
+                  <label>
+                    Hole punch style
+                    <input id="f_punch_type" type="text" placeholder="Teardrop, Keystone, etc." />
+                  </label>
+                  <div class="stack gap-sm">
+                    <label class="muted small">Frame reference photos</label>
+                    <div class="grid-3 tight">
+                      <div class="photo-field">
+                        <span class="photo-label">Front</span>
+                        <input id="photo_front" type="file" accept="image/*" />
+                        <img id="preview_front" class="photo-preview" alt="" />
+                      </div>
+                      <div class="photo-field">
+                        <span class="photo-label">Side</span>
+                        <input id="photo_side" type="file" accept="image/*" />
+                        <img id="preview_side" class="photo-preview" alt="" />
+                      </div>
+                      <div class="photo-field">
+                        <span class="photo-label">Struts</span>
+                        <input id="photo_struts" type="file" accept="image/*" />
+                        <img id="preview_struts" class="photo-preview" alt="" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button id="clearFrameBtn" type="button" class="btn ghost small">Clear photos</button>
+                  <button id="addFrameBtn" type="button" class="btn primary small">Save frame type</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>Saved frame types</h3>
+              <div id="frameList" class="item-list"></div>
+            </div>
+          </div>
+
+          <!-- Locations tab -->
+          <div id="tabLocations" class="tab">
+            <div class="card">
+              <h2>Damage locations</h2>
+              <p class="muted small">Log each damaged location tied to a frame type.</p>
+
+              <form id="locForm" class="stack gap-md" onsubmit="return false;">
+                <div class="grid-3">
+                  <label>
+                    Frame type
+                    <select id="loc_frame"></select>
+                  </label>
+                  <label>
+                    Location of damage
+                    <input id="loc_where" type="text" placeholder="Aisle 12, Bay 4, North front column" />
+                  </label>
+                  <label>
+                    Type of repair
+                    <input id="loc_type" type="text" placeholder="Standard front post repair kit" />
+                  </label>
+                </div>
+
+                <div class="grid-3">
+                  <label>
+                    Height (to damage)
+                    <select id="loc_height"></select>
+                  </label>
+                  <label>
+                    H-struts
+                    <input id="loc_hstruts" type="number" min="0" step="1" placeholder="2" />
+                  </label>
+                  <label>
+                    D-struts
+                    <input id="loc_dstruts" type="number" min="0" step="1" placeholder="1" />
+                  </label>
+                </div>
+
+                <div class="form-actions">
+                  <button id="addLocationBtn" type="button" class="btn primary small">Add damage location</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>Logged damage</h3>
+              <div id="locList" class="item-list"></div>
+            </div>
+          </div>
+
+          <!-- Export tab -->
+          <div id="tabExport" class="tab">
+            <div class="card">
+              <h2>Export survey</h2>
+              <p class="muted small">
+                Export the active survey for quoting, engineering, or archive.
+              </p>
+              <div class="export-actions">
+                <button id="exportExcelBtn" class="btn primary">Download Excel (HTML)</button>
+                <button id="exportJsonBtn" class="btn ghost">Download JSON</button>
+              </div>
+              <p class="muted tiny">
+                Excel export includes frames, photos, and all damage locations. JSON export is ideal
+                for importing into other tools or a future backend.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
